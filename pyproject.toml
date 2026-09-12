@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mygpt"
+version = "0.1.0"
+description = "MYGPT — a small GPT-style language model built from scratch with PyTorch: own tokenizer, own weights, local training and chat."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "MYGPT Project" }]
+keywords = ["llm", "gpt", "transformer", "pytorch", "from-scratch", "language-model"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Intended Audience :: Education",
+]
+
+[project.optional-dependencies]
+# None for now. RAG (FAISS/Qdrant), serving (FastAPI/uvicorn) and UI extras
+# will be added as optional groups in later phases.
+ui = ["streamlit>=1.30.0"]
+
+[tool.setuptools.packages.find]
+include = ["tokenizer*", "model*", "training*", "inference*", "evaluation*", "chat*", "app*"]
+exclude = ["tests*", "scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+# (Removed an earlier filterwarnings line: raw regex backslashes don't round-trip
+#  cleanly through TOML; warnings are handled in code instead.)
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

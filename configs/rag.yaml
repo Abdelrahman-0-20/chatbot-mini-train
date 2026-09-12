@@ -1,0 +1,75 @@
+# MYGPT — RAG configuration (Phase 24)
+# Retrieval-Augmented Generation: an EXTERNAL index of your corpus is
+# searched at answer time and the best passages are injected into the
+# prompt. The model never changes — retrieval only informs it.
+#
+#     python phase24/build_index.py --config configs/rag.yaml
+#     python phase24/ask.py --config configs/rag.yaml \
+#         --checkpoint checkpoints/sft/sft-hard49_last.pt \
+#         --question "What did Scrooge think of Christmas?"
+#
+# embed_mode:
+#   lexical — word TF-IDF, hand-written, no model needed, exact keywords
+#   model   — mean-pooled hidden states of OUR OWN checkpoint (semantic);
+#             needs --checkpoint and --device at BUILD time
+description: "RAG: chunk + embed + retrieve + generate over the local corpus."
+
+model:
+  vocab_size: 256        # overwritten at runtime from the corpus vocabulary
+  block_size: 256
+  n_layer: 8
+  n_head: 8
+  n_embd: 512
+  dropout: 0.0
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 256
+  val_split: 0.1
+  dedupe: true
+  lowercase: false
+
+tokenizer:
+  type: char
+  min_frequency: 1
+  special_tokens:
+    - "<BOS>"
+    - "<EOS>"
+    - "<PAD>"
+    - "<UNK>"
+    - "<USER>"
+    - "<ASSISTANT>"
+    - "<SYSTEM>"
+
+rag:
+  chunk_size: 512        # max characters per chunk
+  chunk_overlap: 64      # overlap between neighbouring chunks (< chunk_size)
+  min_chunk_chars: 30    # drop blank/noise chunks
+  top_k: 3               # chunks injected per question
+  embed_mode: lexical    # lexical | model
+  index_dir: rag_index   # where build_index.py writes the index
+
+training:
+  device: auto
+  dtype: bf16
+  batch_size: 8
+  gradient_accumulation_steps: 1
+  learning_rate: 2.0e-5
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 100
+  max_iters: 2000
+  min_lr: 1.0e-6
+  eval_interval: 200
+  eval_iters: 50
+  log_interval: 10
+  save_interval: 500
+  out_dir: checkpoints
+  seed: 2025
+  num_workers: 0

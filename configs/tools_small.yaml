@@ -1,0 +1,78 @@
+# MYGPT — TOOLS SMALL configuration (Phase 25)
+# Purpose: THE real run — teach the 25M SFT model to call tools, in a few
+# minutes on an RTX 3070 with bf16.
+#     python phase25\train_tools.py --config configs\tools_small.yaml ^
+#         --base-checkpoint checkpoints\sft\sft-hard49_last.pt ^
+#         --run-name tools-hard49 --device cuda
+# (adjust the base checkpoint name to whatever your SFT run saved)
+description: "Tools small: tool-calling SFT on the 25M model (RTX 3070)."
+
+model:
+  vocab_size: 256        # overwritten at runtime from the corpus vocabulary
+  block_size: 256
+  n_layer: 8
+  n_head: 8
+  n_embd: 512
+  dropout: 0.0
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 256           # must be <= model.block_size
+  val_split: 0.1
+  dedupe: true
+  lowercase: false
+
+tokenizer:
+  type: char
+  min_frequency: 1
+  special_tokens:
+    - "<BOS>"
+    - "<EOS>"
+    - "<PAD>"
+    - "<UNK>"
+    - "<USER>"
+    - "<ASSISTANT>"
+    - "<SYSTEM>"
+
+tools:
+  # All four tools; search queries the Phase-24 lexical index (rag_index).
+  enabled: [calc, python, files, search]
+  sandbox_timeout_s: 3.0
+  sandbox_output_limit: 2000
+  files_root: .
+  search_index_dir: rag_index
+  max_steps: 6
+  max_new_tokens: 64
+  gen_transcripts: 400
+  transcript_seed: 2026
+  # REQUIRED at run time: --base-checkpoint <sft checkpoint>
+  base_checkpoint: null
+
+sft:
+  val_fraction: 0.1
+  drop_unknown_chars: true
+
+training:
+  device: auto
+  dtype: bf16             # native on Ampere (RTX 3070)
+  batch_size: 8
+  gradient_accumulation_steps: 1
+  learning_rate: 2.0e-5   # same regime as the Phase-23 SFT
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 50
+  max_iters: 2000
+  min_lr: 1.0e-6
+  eval_interval: 200
+  eval_iters: 50
+  log_interval: 10
+  save_interval: 500
+  out_dir: checkpoints/tools
+  seed: 2026
+  num_workers: 0

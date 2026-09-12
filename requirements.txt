@@ -1,0 +1,35 @@
+# MYGPT — Core runtime dependencies
+#
+# IMPORTANT (GPU machine — your RTX 3070):
+#   The `torch` package below installs the CPU build by default on many pip
+#   configurations. For GPU training you MUST install the CUDA-enabled build
+#   from the official PyTorch index FIRST, then install the rest:
+#
+#     pip install torch --index-url https://download.pytorch.org/whl/cu126
+#     pip install -r requirements.txt
+#
+#   cu126 = CUDA 12.6 (RTX 3070 "Ampere" works with cu118..cu128). Pick the
+#   index matching your Nvidia driver.
+#
+#   PYTHON VERSION MATTERS: the old cu121 index only ships wheels up to
+#   Python 3.13 — on Python 3.14 it reports "Could not find a version".
+#   cu126 (and cu124/cu128) DO ship Python 3.14 Windows wheels. If your pip
+#   says "from versions: none", switch to a newer tag like cu126.
+#
+#   This project falls back to CPU automatically, so nothing breaks if you
+#   only have the CPU build.
+
+# --- Deep learning / tensor ops ---
+torch>=2.1.0
+
+# --- Numerics (also a dependency of torch, pinned for reproducibility notes) ---
+numpy>=1.26.0
+
+# --- Visualization (optional, used by analysis scripts) ---
+matplotlib>=3.8.0
+
+# --- Configuration ---
+PyYAML>=6.0.1
+
+# --- Testing ---
+pytest>=8.0.0

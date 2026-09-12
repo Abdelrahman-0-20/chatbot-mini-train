@@ -1,0 +1,60 @@
+# MYGPT — SMALL configuration
+# Purpose: serious experimentation on the RTX 3070 (8 GB VRAM).
+# ~11–12M parameters, fp32 activations stay well under the VRAM budget;
+# with batch 16 + accumulation 2 the effective batch is 32 samples.
+# Plain char-level models of this size learn letter statistics, not language;
+# pair this config with the BPE tokenizer (Phase 4) for real text modelling.
+description: "Small: 11M-parameter transformer for single-GPU experiments."
+
+model:
+  vocab_size: 512        # BPE vocab (Phase 4); char vocab is smaller
+  block_size: 256        # context window (T)
+  n_layer: 6             # transformer blocks
+  n_head: 6              # attention heads (head_dim = 384/6 = 64)
+  n_embd: 384            # embedding dim (C)
+  dropout: 0.1
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 256           # == block_size for this config
+  val_split: 0.1
+  dedupe: true
+  lowercase: false
+
+tokenizer:
+  type: bpe
+  vocab_size: 512
+  min_frequency: 2
+  special_tokens:
+    - "<BOS>"
+    - "<EOS>"
+    - "<PAD>"
+    - "<UNK>"
+    - "<USER>"
+    - "<ASSISTANT>"
+    - "<SYSTEM>"
+
+training:
+  device: auto
+  dtype: bf16            # RTX 3070 (Ampere) supports bf16 natively
+  batch_size: 16
+  gradient_accumulation_steps: 2
+  learning_rate: 3.0e-4
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 500
+  max_iters: 20000
+  min_lr: 1.0e-5
+  eval_interval: 500
+  eval_iters: 200
+  log_interval: 10
+  save_interval: 2000
+  out_dir: checkpoints
+  seed: 1337
+  num_workers: 2

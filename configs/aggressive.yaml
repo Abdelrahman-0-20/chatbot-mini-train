@@ -1,0 +1,53 @@
+# MYGPT — AGGRESSIVE configuration
+# Purpose: the "train it harder" run on the full ~9.5 MB book corpus.
+# ~25M parameters — comfortably inside one RTX 3070's 8 GB with bf16 and
+# gradient accumulation (effective batch = 8 * 4 = 32).
+#
+# Corresponding schedule (GPT-3-style): lr 1.5e-4, warmup 1000, cosine to
+# 1e-5 over 30000 iters. Estimated wall time on one 3070: ~25-35 min.
+description: "Aggressive: 25M-param char GPT on the full book corpus (RTX 3070)."
+
+model:
+  vocab_size: 128          # real vocab (from corpus) overrides this anyway
+  block_size: 256
+  n_layer: 8
+  n_head: 8                # head_dim = 512 / 8 = 64
+  n_embd: 512
+  dropout: 0.1             # the main anti-overfitting dial — raise to 0.2
+                           # if you see val >> train
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 256
+  val_split: 0.15
+  dedupe: true
+  lowercase: false
+
+tokenizer:
+  type: char
+
+training:
+  device: auto
+  dtype: bf16
+  batch_size: 8            # small GPU batch
+  gradient_accumulation_steps: 4   # effective batch = 32
+  learning_rate: 1.5e-4
+  weight_decay: 0.1        # AdamW; also an anti-overfitting tool
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 1000
+  max_iters: 30000
+  min_lr: 1.0e-5
+  eval_interval: 500
+  eval_iters: 100
+  log_interval: 20
+  save_interval: 2000
+  out_dir: checkpoints
+  seed: 1337
+  num_workers: 0
+  early_stop_patience: 0   # set to e.g. 6 to stop before overfitting damages val

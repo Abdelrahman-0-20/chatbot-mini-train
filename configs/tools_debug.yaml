@@ -1,0 +1,73 @@
+# MYGPT — TOOLS DEBUG configuration (Phase 25)
+# Purpose: CPU smoke test — a tiny random-init model taught a handful of
+# tool calls, so the whole loop (transcripts -> SFT -> agent) is visible
+# in under a minute on a laptop.
+#     python phase25/train_tools.py --config configs/tools_debug.yaml --scratch
+description: "Tools debug: random-init demo, calc + python only, CPU."
+
+model:
+  vocab_size: 256        # overwritten at runtime from the corpus vocabulary
+  block_size: 256
+  n_layer: 2
+  n_head: 2
+  n_embd: 64
+  dropout: 0.0
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 256           # must be <= model.block_size
+  val_split: 0.1
+  dedupe: false
+  lowercase: false
+
+tokenizer:
+  type: char
+  min_frequency: 1
+  special_tokens:
+    - "<BOS>"
+    - "<EOS>"
+    - "<PAD>"
+    - "<UNK>"
+    - "<USER>"
+    - "<ASSISTANT>"
+    - "<SYSTEM>"
+
+tools:
+  enabled: [calc, python]      # files/search need a RAG index; keep demo fast
+  sandbox_timeout_s: 2.0
+  sandbox_output_limit: 1000
+  files_root: .
+  search_index_dir: rag_index
+  max_steps: 4
+  max_new_tokens: 64
+  gen_transcripts: 30
+  transcript_seed: 1
+  base_checkpoint: null
+
+sft:
+  val_fraction: 0.15
+  drop_unknown_chars: true
+
+training:
+  device: auto
+  dtype: fp32
+  batch_size: 8
+  learning_rate: 3.0e-4
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 50
+  max_iters: 400
+  min_lr: 1.0e-5
+  eval_interval: 100
+  eval_iters: 20
+  log_interval: 25
+  save_interval: 200
+  out_dir: checkpoints/tools_debug
+  seed: 1
+  num_workers: 0

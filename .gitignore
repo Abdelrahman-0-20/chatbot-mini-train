@@ -1,0 +1,26 @@
+# Virtual Environments
+.venv/
+env/
+venv/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets (VERY IMPORTANT)
+# If you have a keys.json or .env file with real API keys, ignore it.
+keys.json
+.env
+
+# Large Data / Logs / Models (Recommended to ignore to avoid GitHub size limits)
+data/
+checkpoints/
+logs/
+rag_index/
+*.log
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store

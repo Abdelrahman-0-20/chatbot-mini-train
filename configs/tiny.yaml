@@ -1,0 +1,57 @@
+# MYGPT — TINY configuration
+# Purpose: a model that trains in minutes on one GPU and proves the whole
+# pipeline end-to-end (data -> tokenizer -> model -> training -> generation).
+# ~0.6M parameters, fits in well under 2 GB of VRAM.
+description: "Tiny: fast end-to-end pipeline validation on one GPU."
+
+model:
+  vocab_size: 256
+  block_size: 128        # context window (T)
+  n_layer: 4             # transformer blocks
+  n_head: 4              # attention heads (head_dim = 128/4 = 32)
+  n_embd: 128            # embedding dim (C)
+  dropout: 0.1
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 128
+  val_split: 0.1
+  dedupe: true
+  lowercase: false
+
+tokenizer:
+  type: char
+  min_frequency: 1
+  special_tokens:
+    - "<BOS>"
+    - "<EOS>"
+    - "<PAD>"
+    - "<UNK>"
+    - "<USER>"
+    - "<ASSISTANT>"
+    - "<SYSTEM>"
+
+training:
+  device: auto
+  dtype: fp32            # switch to bf16 for a free 2x speedup on RTX 3070
+  batch_size: 32
+  gradient_accumulation_steps: 1
+  learning_rate: 3.0e-4
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 200
+  max_iters: 5000
+  min_lr: 1.0e-5
+  eval_interval: 500
+  eval_iters: 200
+  log_interval: 10
+  save_interval: 1000
+  out_dir: checkpoints
+  seed: 1337
+  num_workers: 0

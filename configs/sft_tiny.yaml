@@ -1,0 +1,70 @@
+# MYGPT — SFT TINY configuration (Phase 23)
+# Purpose: fine-tune the small/~0.6M pretrained model fast on one GPU
+# (a few minutes) and see instruction-following appear.
+#     python phase23/train_sft.py --config configs/sft_tiny.yaml \
+#         --base-checkpoint checkpoints/gpt-tiny_last.pt
+description: "SFT tiny: fast instruction-tuning validation on one GPU."
+
+model:
+  vocab_size: 256        # overwritten at runtime from the corpus vocabulary
+  block_size: 128
+  n_layer: 4
+  n_head: 4
+  n_embd: 128
+  dropout: 0.0
+  mlp_expansion: 4.0
+  activation: gelu
+  norm_first: pre
+  tie_weights: true
+
+data:
+  data_path: data/raw
+  seq_len: 128           # must be <= model.block_size
+  val_split: 0.1         # unused by SFT
+  dedupe: true
+  lowercase: false
+
+tokenizer:
+  type: char
+  min_frequency: 1
+  special_tokens:
+    - "<BOS>"
+    - "<EOS>"
+    - "<PAD>"
+    - "<UNK>"
+    - "<USER>"
+    - "<ASSISTANT>"
+    - "<SYSTEM>"
+
+sft:
+  # data_file: data/instructions/my_instructions.jsonl   # or use synthetic:
+  gen_synthetic: 400
+  synthetic_seed: 2024
+  base_checkpoint: null   # REQUIRED at run time: --base-checkpoint <pretrained .pt>
+  val_fraction: 0.1
+  drop_unknown_chars: true
+  eval_prompts:
+    - "Add 17 and 25."
+    - "What color is grass?"
+    - "Spell the word star backwards."
+
+training:
+  device: auto
+  dtype: fp32            # bf16 is a free 2x on RTX 3070
+  batch_size: 16
+  gradient_accumulation_steps: 1
+  learning_rate: 2.0e-4  # SFT uses a much lower LR than pretraining
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  warmup_iters: 20
+  max_iters: 600
+  min_lr: 1.0e-6
+  eval_interval: 100
+  eval_iters: 30
+  log_interval: 10
+  save_interval: 300
+  out_dir: checkpoints/sft
+  seed: 2025
+  num_workers: 0
