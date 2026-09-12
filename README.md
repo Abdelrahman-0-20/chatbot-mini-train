@@ -213,18 +213,11 @@ Each phase stops for confirmation after it is functional and tested.
 - Python 3.11+ required (2.14-era torch supports 3.12; all code is
   3.11/3.12-clean).
 
-## 11. Troubleshooting
 
-| Symptom | Fix |
-|---------|-----|
-| `torch.cuda.is_available()` is False on the GPU box | torch build lacks CUDA: reinstall `pip install torch --index-url https://download.pytorch.org/whl/cu121`; verify with `scripts/diagnose.py` |
-| `ConfigError: Unknown key ...` | your YAML has a typo; the message lists known keys |
-| Tests fail after a config change | `configs/` files are validated; check `python -m pytest tests/test_config.py -q` |
-| `ModuleNotFoundError: mygpt` | activate the venv and run from the repo root |
-| OOM during training (later phases) | lower `batch_size` and/or `seq_len`, raise `gradient_accumulation_steps` |
 
 ## 12. License
 
 MIT — educational use; built for understanding, not deployment of
-misleadingly-capable small models.#   c h a t b o t - m i n i - t r a i n  
+misleadingly-capable small models.#   c h a t b o t - m i n i - t r a i n 
+ 
  
